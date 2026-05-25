@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — VantageTube AI</title>
+  <meta name="description" content="Your VantageTube AI creator dashboard — channel overview, recent videos, AI insights."/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">🎬</div>
+        <span class="sidebar-name">VantageTube AI</span>
+      </div>
+      <div class="sidebar-plan" id="sidebarPlan">Pro Plan</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a class="nav-link active" href="dashboard.html">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a class="nav-link" href="channel.html">
+        <span class="nav-icon">📺</span> Channel Overview
+      </a>
+      <a class="nav-link" href="analyzer.html">
+        <span class="nav-icon">🔍</span> Video Analyzer
+      </a>
+
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">AI Tools</span>
+      <a class="nav-link" href="generator.html">
+        <span class="nav-icon">✨</span> AI Generator
+        <span class="nav-badge">AI</span>
+      </a>
+      <a class="nav-link" href="thumbnail.html">
+        <span class="nav-icon">🖼️</span> Thumbnail Gen
+      </a>
+      <a class="nav-link" href="trending.html">
+        <span class="nav-icon">🔥</span> Trending Ideas
+      </a>
+
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">Account</span>
+      <a class="nav-link" href="profile.html">
+        <span class="nav-icon">👤</span> Profile
+      </a>
+      <a class="nav-link" href="settings.html">
+        <span class="nav-icon">⚙️</span> Settings
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="quota-widget" id="quotaWidget">
+        <div class="quota-label">Daily AI Quota</div>
+        <div class="quota-bar"><div class="quota-fill" style="width:36%"></div></div>
+        <div class="quota-text">Loading…</div>
+      </div>
+      <a class="upgrade-btn" href="#">⚡ Upgrade to Enterprise</a>
+      <a class="nav-link" href="../auth.html" onclick="Auth.logout(); return false;" style="margin-top:var(--sp-2)">
+        <span class="nav-icon">🚪</span> Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ── Main Content ── -->
+  <div class="page-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-search">
+        <span style="color:var(--text-faint)">🔍</span>
+        <input type="text" placeholder="Search videos, analytics, AI tools…" id="globalSearch"/>
+      </div>
+      <div class="topbar-right">
+        <a href="generator.html" class="btn btn-primary btn-sm">✨ Generate Content</a>
+        <button class="icon-btn" title="Notifications">🔔</button>
+        <a href="profile.html" class="avatar-btn user-avatar" id="topAvatar">A</a>
+      </div>
+    </header>
+
+    <!-- Content area -->
+    <main class="content-area">
+      <!-- Page header -->
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 class="page-title" id="welcomeMsg">Welcome back 👋</h1>
+          <p class="page-subtitle">Here's what's happening with your channel today.</p>
+        </div>
+        <div class="page-header-right">
+          <select class="select" style="width:160px;" id="dateRange">
+            <option value="7">Last 7 Days</option>
+            <option value="28" selected>Last 28 Days</option>
+            <option value="90">Last 90 Days</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid-4 section" id="kpiGrid">
+        <!-- Skeletons rendered by JS -->
+      </div>
+
+      <!-- Charts + Insights row -->
+      <div class="section" style="display:grid;grid-template-columns:2fr 1fr;gap:var(--sp-6);">
+        <!-- Performance Chart -->
+        <div class="card" style="padding:var(--sp-6);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-5);">
+            <h2 class="section-title">Performance Trends</h2>
+            <div style="display:flex;gap:var(--sp-4);">
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);">
+                <span style="width:10px;height:10px;border-radius:50%;background:#cabeff;display:inline-block;"></span>Views
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);">
+                <span style="width:10px;height:10px;border-radius:50%;background:#4ddcc6;display:inline-block;"></span>Subscribers
+              </div>
+            </div>
+          </div>
+          <div style="height:260px;position:relative;">
+            <canvas id="viewsChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- AI Insights -->
+        <div class="card" style="padding:var(--sp-6);">
+          <h2 class="section-title" style="margin-bottom:var(--sp-4);">💡 AI Insights</h2>
+          <div style="display:flex;flex-direction:column;gap:var(--sp-3);" id="insightsFeed">
+            <div class="skeleton skeleton-box" style="height:80px;"></div>
+            <div class="skeleton skeleton-box" style="height:80px;"></div>
+            <div class="skeleton skeleton-box" style="height:80px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="section">
+        <h2 class="section-title" style="margin-bottom:var(--sp-4);">Quick Actions</h2>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-4);">
+          <a href="analyzer.html" class="card card-hover card-glow" style="padding:var(--sp-5);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);cursor:pointer;">
+            <span style="font-size:2rem">🔍</span>
+            <span style="font-weight:600;font-size:0.875rem;">Analyze Video</span>
+            <span style="font-size:0.75rem;color:var(--text-muted);">Deep performance audit</span>
+          </a>
+          <a href="generator.html" class="card card-hover card-glow" style="padding:var(--sp-5);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);cursor:pointer;">
+            <span style="font-size:2rem">✨</span>
+            <span style="font-weight:600;font-size:0.875rem;">AI Generator</span>
+            <span style="font-size:0.75rem;color:var(--text-muted);">Titles, desc &amp; tags</span>
+          </a>
+          <a href="thumbnail.html" class="card card-hover card-glow" style="padding:var(--sp-5);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);cursor:pointer;">
+            <span style="font-size:2rem">🖼️</span>
+            <span style="font-weight:600;font-size:0.875rem;">Thumbnail Gen</span>
+            <span style="font-size:0.75rem;color:var(--text-muted);">AI-powered visuals</span>
+          </a>
+          <a href="trending.html" class="card card-hover card-glow" style="padding:var(--sp-5);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);cursor:pointer;">
+            <span style="font-size:2rem">🔥</span>
+            <span style="font-weight:600;font-size:0.875rem;">Trending Ideas</span>
+            <span style="font-size:0.75rem;color:var(--text-muted);">Viral topic discovery</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Recent Videos Table -->
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">📹 Recent Videos</h2>
+          <div style="display:flex;gap:var(--sp-3);align-items:center;">
+            <button class="btn btn-ghost btn-sm" onclick="Dashboard.syncVideos()" title="Sync new videos from YouTube">🔄 Sync</button>
+            <a href="channel.html" style="font-size:0.875rem;color:var(--primary);">View all →</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Video</th>
+                  <th>Published</th>
+                  <th style="text-align:right">Views</th>
+                  <th style="text-align:right">Likes</th>
+                  <th style="text-align:right">SEO Score</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="recentVideosTbody">
+                <tr><td colspan="6"><div style="padding:var(--sp-8);"><div class="skeleton skeleton-text" style="width:100%;margin-bottom:12px;"></div><div class="skeleton skeleton-text" style="width:80%;"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trending Preview -->
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">🔥 Trending in Your Niche</h2>
+          <a href="trending.html" style="font-size:0.875rem;color:var(--primary);">See all →</a>
+        </div>
+        <div class="grid-3" id="trendingPreview">
+          <div class="skeleton skeleton-box" style="height:140px;"></div>
+          <div class="skeleton skeleton-box" style="height:140px;"></div>
+          <div class="skeleton skeleton-box" style="height:140px;"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/mockData.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/dashboard.js"></script>
+<script>
+  // Sidebar mobile toggle
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('active');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('active');
+  }
+
+  // Personalize welcome message
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = Auth.getUser();
+    if (user?.full_name) {
+      const first = user.full_name.split(' ')[0];
+      document.getElementById('welcomeMsg').textContent = `Welcome back, ${first} 👋`;
+    }
+  });
+</script>
+</body>
+</html>

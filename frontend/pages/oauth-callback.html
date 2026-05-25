@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Connecting YouTube — VantageTube AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/auth.css"/>
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-blob auth-blob-1"></div>
+  <div class="auth-blob auth-blob-2"></div>
+
+  <div class="auth-container" style="max-width:480px;">
+    <div class="auth-brand">
+      <div class="auth-logo">🎬</div>
+      <div class="auth-brand-name">VantageTube AI</div>
+    </div>
+
+    <div class="auth-card" style="text-align:center;padding:var(--sp-8);">
+
+      <!-- Loading -->
+      <div id="loadingState">
+        <div class="spinner spinner-lg" style="margin:0 auto var(--sp-5);"></div>
+        <h2 style="font-size:1.375rem;font-weight:700;margin-bottom:var(--sp-3);">Connecting YouTube…</h2>
+        <p style="color:var(--text-muted);font-size:.9rem;">
+          Linking your channel and syncing videos. This takes just a moment.
+        </p>
+      </div>
+
+      <!-- Success -->
+      <div id="successState" style="display:none;">
+        <div style="font-size:3.5rem;margin-bottom:var(--sp-4);">✅</div>
+        <h2 style="font-size:1.375rem;font-weight:700;margin-bottom:var(--sp-2);">Channel Connected!</h2>
+        <p style="color:var(--text-muted);font-size:.875rem;margin-bottom:var(--sp-6);" id="channelConnectedMsg">
+          Your YouTube channel has been linked successfully.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:var(--sp-3);">
+          <a href="dashboard.html" class="btn btn-primary btn-full">Go to Dashboard →</a>
+          <a href="channel.html" class="btn btn-ghost btn-full">View Channel Analytics</a>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div id="errorState" style="display:none;">
+        <div style="font-size:3.5rem;margin-bottom:var(--sp-4);">❌</div>
+        <h2 style="font-size:1.375rem;font-weight:700;margin-bottom:var(--sp-2);">Connection Failed</h2>
+        <p style="color:var(--text-muted);font-size:.875rem;margin-bottom:var(--sp-2);">
+          Something went wrong linking your YouTube channel.
+        </p>
+        <div class="auth-error show" id="errorDetail" style="text-align:left;margin-bottom:var(--sp-5);"></div>
+        <div style="display:flex;flex-direction:column;gap:var(--sp-3);">
+          <button class="btn btn-primary btn-full" onclick="OAuthCallback.retry()">🔄 Try Again</button>
+          <a href="dashboard.html" class="btn btn-ghost btn-full">Skip for Now</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="auth-footer">
+      <a href="dashboard.html">← Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/mockData.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+const OAuthCallback = {
+  init() {
+    const params  = new URLSearchParams(window.location.search);
+    const connected      = params.get('connected');
+    const channelName    = params.get('channel_name');
+    const subscriberCount = params.get('subscriber_count');
+    const error          = params.get('error');
+
+    if (error) {
+      OAuthCallback.showError('OAuth error: ' + decodeURIComponent(error));
+      return;
+    }
+
+    if (connected === 'true') {
+      // Backend already handled everything — show success
+      const msg = channelName
+        ? `"${channelName}" (${Utils.formatNumber(parseInt(subscriberCount || 0))} subs) linked successfully. Videos are being synced.`
+        : 'Your YouTube channel has been linked successfully.';
+      document.getElementById('channelConnectedMsg').textContent = msg;
+      OAuthCallback.showSuccess();
+      // Auto-redirect after 3s
+      setTimeout(() => window.location.href = 'dashboard.html', 3000);
+      return;
+    }
+
+    // No params — shouldn't land here directly
+    OAuthCallback.showError('No connection data received. Please try again from the dashboard.');
+  },
+
+  showSuccess() {
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('successState').style.display = '';
+  },
+
+  showError(msg) {
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('errorState').style.display   = '';
+    document.getElementById('errorDetail').textContent    = msg;
+  },
+
+  retry() {
+    window.location.href = 'dashboard.html';
+  },
+};
+
+document.addEventListener('DOMContentLoaded', () => OAuthCallback.init());
+</script>
+</body>
+</html>

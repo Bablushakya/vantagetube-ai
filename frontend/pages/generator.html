@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Generator — VantageTube AI</title>
+  <meta name="description" content="Generate AI-powered YouTube titles, descriptions, and tags with VantageTube AI."/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">🎬</div>
+        <span class="sidebar-name">VantageTube AI</span>
+      </div>
+      <div class="sidebar-plan" id="sidebarPlan">Pro Plan</div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a class="nav-link" href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <a class="nav-link" href="channel.html"><span class="nav-icon">📺</span> Channel Overview</a>
+      <a class="nav-link" href="analyzer.html"><span class="nav-icon">🔍</span> Video Analyzer</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">AI Tools</span>
+      <a class="nav-link active" href="generator.html"><span class="nav-icon">✨</span> AI Generator<span class="nav-badge">AI</span></a>
+      <a class="nav-link" href="thumbnail.html"><span class="nav-icon">🖼️</span> Thumbnail Gen</a>
+      <a class="nav-link" href="trending.html"><span class="nav-icon">🔥</span> Trending Ideas</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">Account</span>
+      <a class="nav-link" href="profile.html"><span class="nav-icon">👤</span> Profile</a>
+      <a class="nav-link" href="settings.html"><span class="nav-icon">⚙️</span> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="quota-widget">
+        <div class="quota-label">Daily AI Quota</div>
+        <div class="quota-bar"><div class="quota-fill" style="width:36%"></div></div>
+        <div class="quota-text">18 / 50 requests used</div>
+      </div>
+      <a class="upgrade-btn" href="#">⚡ Upgrade to Enterprise</a>
+      <a class="nav-link" href="../auth.html" onclick="Auth.logout();return false;"><span class="nav-icon">🚪</span> Sign Out</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <div class="page-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      <h1 class="topbar-title">✨ AI Generator</h1>
+      <div class="topbar-right">
+        <button class="btn btn-secondary btn-sm" onclick="Generator.toggleHistory()">🕒 History</button>
+        <span style="font-size:0.8rem;color:var(--text-muted);">Tokens used today: <strong id="tokensUsed" style="color:var(--primary)">0</strong></span>
+        <a href="profile.html" class="avatar-btn user-avatar">A</a>
+      </div>
+    </header>
+
+    <!-- History Sidebar -->
+    <div id="historyOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:900;" onclick="Generator.toggleHistory()"></div>
+    <div id="historySidebar" style="position:fixed;top:0;right:-450px;width:450px;max-width:100vw;height:100vh;background:var(--surface);border-left:1px solid var(--border);z-index:901;transition:right 0.3s ease;display:flex;flex-direction:column;box-shadow:-5px 0 25px rgba(0,0,0,0.5);">
+      <div style="padding:var(--sp-5);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="font-size:1.25rem;font-weight:700;">🕒 Generation History</h2>
+        <button class="btn btn-ghost btn-sm" onclick="Generator.toggleHistory()">✖</button>
+      </div>
+      <div style="padding:var(--sp-4);border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:var(--sp-3);">
+         <div class="input-icon-wrap">
+           <span class="input-icon">🔍</span>
+           <input type="text" class="input" id="historySearch" placeholder="Search prompts or outputs..."/>
+         </div>
+         <div style="display:flex;gap:var(--sp-2);align-items:center;">
+           <select class="select" id="historyTypeFilter" style="flex:1;">
+             <option value="">All Tools</option>
+             <option value="title">Titles</option>
+             <option value="description">Descriptions</option>
+             <option value="tags">Tags</option>
+             <option value="thumbnail">Thumbnails</option>
+           </select>
+           <button class="btn btn-error btn-sm" id="bulkDeleteBtn" style="display:none;" onclick="Generator.bulkDeleteSelected()">🗑️ Delete Selected</button>
+         </div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);" id="historyList">
+        <div class="empty-state"><p>Loading history...</p></div>
+      </div>
+      <div style="padding:var(--sp-4);border-top:1px solid var(--border);text-align:center;">
+        <button class="btn btn-secondary btn-full" id="historyLoadMoreBtn" onclick="Generator.loadMoreHistory()" style="display:none;">Load More</button>
+      </div>
+    </div>
+
+    <main class="content-area">
+      <!-- Page header -->
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">AI Content Generator</h2>
+          <p class="page-subtitle">Generate viral-ready titles, SEO descriptions, and tags — powered by Gemini AI.</p>
+        </div>
+      </div>
+
+      <!-- Step Indicator -->
+      <div style="margin-bottom:var(--sp-8);">
+        <div class="steps" style="margin-bottom:var(--sp-4);">
+          <div class="step active" id="step1">
+            <div class="step-num">1</div>
+            <div class="step-label">Title</div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step" id="step2">
+            <div class="step-num">2</div>
+            <div class="step-label">Description</div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step" id="step3">
+            <div class="step-num">3</div>
+            <div class="step-label">Tags</div>
+          </div>
+        </div>
+        <div class="progress" style="height:6px;">
+          <div class="progress-bar" id="progressBar" style="width:33%;"></div>
+        </div>
+      </div>
+
+      <!-- ── STEP 1: Title Generation ── -->
+      <div style="display:grid;grid-template-columns:5fr 7fr;gap:var(--sp-6);margin-bottom:var(--sp-6);" id="step1Grid">
+        <!-- Input panel -->
+        <div class="card" style="padding:var(--sp-6);">
+          <h2 class="section-title" style="margin-bottom:var(--sp-2);">🧠 AI Content Brief</h2>
+          <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:var(--sp-5);">Describe your video and we'll generate viral-ready titles.</p>
+
+          <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+            <div class="input-group">
+              <label class="input-label" for="primaryKeywords">Primary Keywords</label>
+              <input class="input" type="text" id="primaryKeywords" placeholder="e.g. AI tools, productivity, 2024"/>
+            </div>
+
+            <div class="input-group">
+              <label class="input-label" for="videoTopic">Video Topic / Description</label>
+              <textarea class="input" id="videoTopic" rows="3" placeholder="Briefly describe what your video is about…"></textarea>
+            </div>
+
+            <div class="input-group">
+              <label class="input-label" for="targetAudience">Target Audience</label>
+              <select class="select" id="targetAudience">
+                <option>Tech Enthusiasts</option>
+                <option>New Creators</option>
+                <option>Business Professionals</option>
+                <option>Gamers</option>
+                <option>General Audience</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label class="input-label">Emotional Tone</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);">
+                <button class="btn btn-secondary btn-sm tone-btn active" data-tone="educational">📚 Educational</button>
+                <button class="btn btn-secondary btn-sm tone-btn" data-tone="hype">🔥 Hype/Exciting</button>
+                <button class="btn btn-secondary btn-sm tone-btn" data-tone="provocative">🎯 Provocative</button>
+                <button class="btn btn-secondary btn-sm tone-btn" data-tone="formal">💼 Formal</button>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-full" id="generateTitlesBtn">
+              <span class="btn-text">⚡ Generate Creative Titles</span>
+            </button>
+          </div>
+
+          <!-- Pro tip -->
+          <div style="margin-top:var(--sp-5);padding:var(--sp-4);background:rgba(77,220,198,0.08);border:1px solid rgba(77,220,198,0.2);border-radius:var(--r-md);">
+            <div style="font-size:0.8rem;font-weight:600;color:var(--accent);margin-bottom:4px;">💡 Pro Tip</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Using 3–5 specific keywords increases AI accuracy by 40%. Focus on the "problem" your video solves.</div>
+          </div>
+        </div>
+
+        <!-- Results panel -->
+        <div class="card" style="padding:var(--sp-6);display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-5);">
+            <h2 class="section-title">🎯 AI Suggestions</h2>
+            <span class="badge badge-muted" id="suggestionCount">0 Titles</span>
+          </div>
+
+          <!-- Loading state -->
+          <div id="titlesLoading" style="display:none;flex:1;display:flex;align-items:center;justify-content:center;">
+            <div style="text-align:center;">
+              <div class="spinner spinner-lg" style="margin:0 auto var(--sp-4);"></div>
+              <p style="color:var(--text-muted);">Generating with Gemini AI…</p>
+            </div>
+          </div>
+
+          <!-- Titles list -->
+          <div style="display:flex;flex-direction:column;gap:var(--sp-3);flex:1;" id="titleSuggestions">
+            <div class="empty-state">
+              <div class="empty-icon">✨</div>
+              <div class="empty-title">Ready to Generate</div>
+              <p class="empty-msg">Fill in your keywords and topic on the left, then click Generate.</p>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:var(--sp-5);padding-top:var(--sp-5);border-top:1px solid var(--border);">
+            <button class="btn btn-ghost btn-sm" id="regenerateBtn" style="display:none;">🔄 Regenerate</button>
+            <button class="btn btn-accent" id="nextStepBtn" style="display:none;margin-left:auto;">
+              Next: Description →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: Description ── -->
+      <div id="step2Section" style="display:none;margin-bottom:var(--sp-6);">
+        <div class="card" style="padding:var(--sp-6);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-4);">
+            <h2 class="section-title">📝 SEO Description</h2>
+            <div style="display:flex;gap:var(--sp-3);align-items:center;">
+              <span style="font-size:0.8rem;color:var(--text-muted);" id="descWordCount">0 words</span>
+              <button class="btn btn-ghost btn-sm" id="copyDescBtn" style="display:none;">📋 Copy</button>
+            </div>
+          </div>
+
+          <div style="padding:var(--sp-3) var(--sp-4);background:rgba(202,190,255,0.08);border:1px solid rgba(202,190,255,0.15);border-radius:var(--r-md);margin-bottom:var(--sp-4);">
+            <span style="font-size:0.8rem;color:var(--text-muted);">Selected Title: </span>
+            <span style="font-size:0.9rem;font-weight:600;color:var(--primary);" id="selectedTitlePreview"></span>
+          </div>
+
+          <button class="btn btn-primary" id="generateDescBtn" style="margin-bottom:var(--sp-5);">
+            <span class="btn-text">⚡ Generate Description</span>
+          </button>
+
+          <div id="descriptionOutput" style="min-height:180px;padding:var(--sp-4);background:var(--surface-high);border:1px solid var(--border);border-radius:var(--r-md);font-size:0.875rem;color:var(--text-muted);">
+            Click "Generate Description" to create an SEO-optimized description based on your title.
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:var(--sp-5);">
+            <button class="btn btn-accent" id="nextStep2Btn" style="display:none;">Next: Tags →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: Tags ── -->
+      <div id="step3Section" style="display:none;">
+        <div class="card" style="padding:var(--sp-6);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-4);">
+            <h2 class="section-title">🏷️ Tags &amp; Keywords</h2>
+            <div style="display:flex;gap:var(--sp-3);align-items:center;">
+              <span class="badge badge-muted" id="tagsCount">0 tags</span>
+              <button class="btn btn-ghost btn-sm" id="copyAllTagsBtn" style="display:none;">📋 Copy All</button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="generateTagsBtn" style="margin-bottom:var(--sp-5);">
+            <span class="btn-text">⚡ Generate Tags</span>
+          </button>
+
+          <div style="display:flex;flex-wrap:wrap;gap:var(--sp-2);min-height:60px;" id="tagsOutput">
+            <p style="color:var(--text-muted);font-size:0.875rem;">Click Generate Tags to create 15 SEO-optimized tags.</p>
+          </div>
+
+          <!-- Final summary -->
+          <div id="completionBanner" style="display:none;margin-top:var(--sp-6);padding:var(--sp-5);background:linear-gradient(135deg,rgba(148,125,255,0.15),rgba(77,220,198,0.08));border:1px solid rgba(202,190,255,0.2);border-radius:var(--r-lg);text-align:center;">
+            <div style="font-size:2rem;margin-bottom:var(--sp-2)">🎉</div>
+            <div style="font-weight:700;font-size:1.125rem;margin-bottom:var(--sp-2)">Content Package Complete!</div>
+            <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:var(--sp-4)">Your title, description and tags are ready to copy into YouTube Studio.</p>
+            <div style="display:flex;gap:var(--sp-3);justify-content:center;">
+              <a href="thumbnail.html" class="btn btn-primary">🖼️ Generate Thumbnail</a>
+              <button class="btn btn-secondary" onclick="Generator.state.step=1;Generator.goToStep(1)">🔄 Start New</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/mockData.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/generator.js"></script>
+<script>
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('active');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('active');
+  }
+
+  // Tone button active styling
+  document.querySelectorAll('.tone-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tone-btn').forEach(b => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-secondary');
+      });
+      btn.classList.remove('btn-secondary');
+      btn.classList.add('btn-primary');
+    });
+  });
+
+  // Show completion banner after tags generated
+  const origRenderTags = Generator.renderTags.bind(Generator);
+  Generator.renderTags = function(tags) {
+    origRenderTags(tags);
+    if (tags.length > 0) {
+      document.getElementById('completionBanner').style.display = '';
+    }
+  };
+</script>
+</body>
+</html>

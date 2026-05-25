@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Settings — VantageTube AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><div class="sidebar-logo-icon">🎬</div><span class="sidebar-name">VantageTube AI</span></div>
+      <div class="sidebar-plan" id="sidebarPlan">Pro Plan</div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a class="nav-link" href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <a class="nav-link" href="channel.html"><span class="nav-icon">📺</span> Channel Overview</a>
+      <a class="nav-link" href="analyzer.html"><span class="nav-icon">🔍</span> Video Analyzer</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">AI Tools</span>
+      <a class="nav-link" href="generator.html"><span class="nav-icon">✨</span> AI Generator<span class="nav-badge">AI</span></a>
+      <a class="nav-link" href="thumbnail.html"><span class="nav-icon">🖼️</span> Thumbnail Gen</a>
+      <a class="nav-link" href="trending.html"><span class="nav-icon">🔥</span> Trending Ideas</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">Account</span>
+      <a class="nav-link" href="profile.html"><span class="nav-icon">👤</span> Profile</a>
+      <a class="nav-link active" href="settings.html"><span class="nav-icon">⚙️</span> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="quota-widget"><div class="quota-label">Daily AI Quota</div><div class="quota-bar"><div class="quota-fill" style="width:36%"></div></div><div class="quota-text">18 / 50 requests</div></div>
+      <a class="upgrade-btn" href="#">⚡ Upgrade to Enterprise</a>
+      <a class="nav-link" href="../auth.html" onclick="Auth.logout();return false;"><span class="nav-icon">🚪</span> Sign Out</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <div class="page-content">
+    <header class="topbar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      <h1 class="topbar-title">⚙️ Settings</h1>
+      <div class="topbar-right"><a href="profile.html" class="avatar-btn user-avatar">A</a></div>
+    </header>
+
+    <main class="content-area">
+      <div class="page-header">
+        <div><h2 class="page-title">Settings</h2><p class="page-subtitle">Manage your account, notifications, and preferences.</p></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:220px 1fr;gap:var(--sp-6);">
+        <!-- Settings Nav -->
+        <div class="card" style="padding:var(--sp-4);height:fit-content;">
+          <div style="display:flex;flex-direction:column;gap:var(--sp-1);">
+            <button class="nav-link settings-tab active" data-tab="account" style="text-align:left;">🔐 Account</button>
+            <button class="nav-link settings-tab" data-tab="notifications" style="text-align:left;">🔔 Notifications</button>
+            <button class="nav-link settings-tab" data-tab="api" style="text-align:left;">🔑 API Keys</button>
+            <button class="nav-link settings-tab" data-tab="danger" style="text-align:left;color:var(--error);">⚠️ Danger Zone</button>
+          </div>
+        </div>
+
+        <!-- Settings Panels -->
+        <div>
+          <!-- Account Panel -->
+          <div class="settings-panel card" id="panel_account" style="padding:var(--sp-6);">
+            <h3 class="section-title" style="margin-bottom:var(--sp-6);">🔐 Account Settings</h3>
+            <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+              <div class="input-group">
+                <label class="input-label" for="settingsName">Full Name</label>
+                <input class="input" type="text" id="settingsName" value="Alex Creator"/>
+              </div>
+              <div class="input-group">
+                <label class="input-label" for="settingsEmail">Email Address</label>
+                <input class="input" type="email" id="settingsEmail" value="" disabled style="opacity:.6;"/>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="input-group">
+                <label class="input-label" for="currentPassword">Current Password</label>
+                <input class="input" type="password" id="currentPassword" placeholder="Enter current password"/>
+              </div>
+              <div class="input-group">
+                <label class="input-label" for="newPassword">New Password</label>
+                <input class="input" type="password" id="newPassword" placeholder="Min. 8 characters"/>
+                <div id="pwStrengthWrap" style="display:none;margin-top:var(--sp-2);">
+                  <div style="display:flex;gap:4px;margin-bottom:4px;">
+                    <div class="strength-segment" id="pwStr1"></div>
+                    <div class="strength-segment" id="pwStr2"></div>
+                    <div class="strength-segment" id="pwStr3"></div>
+                    <div class="strength-segment" id="pwStr4"></div>
+                  </div>
+                  <div style="font-size:.75rem;color:var(--text-faint);" id="pwStrLabel"></div>
+                </div>
+              </div>
+              <button class="btn btn-primary" id="saveAccountBtn"><span class="btn-text">💾 Save Account Settings</span></button>
+            </div>
+          </div>
+
+          <!-- Notifications Panel -->
+          <div class="settings-panel card" id="panel_notifications" style="padding:var(--sp-6);display:none;">
+            <h3 class="section-title" style="margin-bottom:var(--sp-6);">🔔 Notification Preferences</h3>
+            <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+              <div class="toggle-wrap card" style="padding:var(--sp-4);">
+                <div>
+                  <div style="font-weight:600;margin-bottom:2px;">Email Notifications</div>
+                  <div style="font-size:.875rem;color:var(--text-muted);">Receive important updates and alerts via email.</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="emailNotif" checked/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-wrap card" style="padding:var(--sp-4);">
+                <div>
+                  <div style="font-weight:600;margin-bottom:2px;">Weekly Performance Digest</div>
+                  <div style="font-size:.875rem;color:var(--text-muted);">Get a weekly summary of your channel performance.</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="weeklyDigest" checked/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-wrap card" style="padding:var(--sp-4);">
+                <div>
+                  <div style="font-weight:600;margin-bottom:2px;">AI Generation Alerts</div>
+                  <div style="font-size:.875rem;color:var(--text-muted);">Get notified when your daily quota is running low.</div>
+                </div>
+                <label class="toggle"><input type="checkbox" id="genAlerts"/><span class="toggle-slider"></span></label>
+              </div>
+              <button class="btn btn-primary" id="saveNotifBtn"><span class="btn-text">💾 Save Notification Settings</span></button>
+            </div>
+          </div>
+
+          <!-- API Keys Panel -->
+          <div class="settings-panel card" id="panel_api" style="padding:var(--sp-6);display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-2);">
+              <h3 class="section-title" style="margin:0;">🔑 API Configuration</h3>
+              <button class="btn btn-primary btn-sm" id="createApiKeyBtn">➕ Create New Key</button>
+            </div>
+            <p style="font-size:.875rem;color:var(--text-muted);margin-bottom:var(--sp-6);">Manage your API keys for programmatic access. Never share them publicly.</p>
+            <div id="apiKeysList" style="display:flex;flex-direction:column;gap:var(--sp-4);">
+              <!-- Rendered via JS -->
+              <div class="skeleton skeleton-box" style="height:60px;"></div>
+            </div>
+          </div>
+
+          <!-- Danger Zone Panel -->
+          <div class="settings-panel card" id="panel_danger" style="padding:var(--sp-6);display:none;border-color:rgba(248,113,113,.3);">
+            <h3 class="section-title" style="color:var(--error);margin-bottom:var(--sp-2);">⚠️ Danger Zone</h3>
+            <p style="font-size:.875rem;color:var(--text-muted);margin-bottom:var(--sp-6);">These actions are irreversible. Please proceed with caution.</p>
+            <div style="display:flex;flex-direction:column;gap:var(--sp-4);">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:var(--sp-5);background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);border-radius:var(--r-md);">
+                <div>
+                  <div style="font-weight:600;margin-bottom:4px;">Disconnect YouTube Channel</div>
+                  <div style="font-size:.875rem;color:var(--text-muted);">Remove access to your YouTube channel analytics.</div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="API.youtube.disconnect().then(()=>Utils.toast('Channel disconnected','info'))">Disconnect</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:var(--sp-5);background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);border-radius:var(--r-md);">
+                <div>
+                  <div style="font-weight:600;margin-bottom:4px;">Delete Account</div>
+                  <div style="font-size:.875rem;color:var(--text-muted);">Permanently delete your account and all data.</div>
+                </div>
+                <button class="btn btn-danger btn-sm" id="deleteAccountBtn">Delete Account</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" style="color:var(--error);">⚠️ Delete Account</h3>
+      <button class="btn-ghost" onclick="document.getElementById('deleteModal').classList.remove('active')">✕</button>
+    </div>
+    <p style="color:var(--text-muted);font-size:.875rem;margin-bottom:var(--sp-5);">This will permanently delete your account, all channel data, and AI generation history. This action cannot be undone.</p>
+    <div class="input-group" style="margin-bottom:var(--sp-4);">
+      <label class="input-label">Type <strong style="color:var(--error);">DELETE</strong> to confirm</label>
+      <input class="input" type="text" id="confirmDeleteInput" placeholder="DELETE" style="border-color:rgba(248,113,113,.4);"/>
+    </div>
+    <div style="display:flex;gap:var(--sp-3);justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="document.getElementById('deleteModal').classList.remove('active')">Cancel</button>
+      <button class="btn btn-danger" onclick="Settings.deleteAccount()">Delete Forever</button>
+    </div>
+  </div>
+</div>
+
+<!-- Show API Key Modal -->
+<div class="modal-overlay" id="apiKeyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" style="color:var(--success);">✅ API Key Created</h3>
+      <button class="btn-ghost" onclick="document.getElementById('apiKeyModal').classList.remove('active')">✕</button>
+    </div>
+    <p style="color:var(--text-muted);font-size:.875rem;margin-bottom:var(--sp-5);">Please copy this key and save it somewhere safe. For your security, it will not be shown again.</p>
+    <div class="input-group" style="margin-bottom:var(--sp-4);">
+      <label class="input-label">Your New API Key</label>
+      <div style="display:flex;gap:var(--sp-2);">
+          <input class="input" type="text" id="newApiKeyInput" readonly style="flex:1;font-family:monospace;"/>
+          <button class="btn btn-primary" onclick="Utils.copyToClipboard(document.getElementById('newApiKeyInput').value)">Copy</button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn btn-secondary" onclick="document.getElementById('apiKeyModal').classList.remove('active')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="../js/config.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/mockData.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/settings.js"></script>
+<script>
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('active'); }
+  function closeSidebar()  { document.getElementById('sidebar').classList.remove('open');  document.getElementById('sidebarOverlay').classList.remove('active'); }
+</script>
+</body>
+</html>

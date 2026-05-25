@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Trending Ideas — VantageTube AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><div class="sidebar-logo-icon">🎬</div><span class="sidebar-name">VantageTube AI</span></div>
+      <div class="sidebar-plan" id="sidebarPlan">Pro Plan</div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a class="nav-link" href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <a class="nav-link" href="channel.html"><span class="nav-icon">📺</span> Channel Overview</a>
+      <a class="nav-link" href="analyzer.html"><span class="nav-icon">🔍</span> Video Analyzer</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">AI Tools</span>
+      <a class="nav-link" href="generator.html"><span class="nav-icon">✨</span> AI Generator<span class="nav-badge">AI</span></a>
+      <a class="nav-link" href="thumbnail.html"><span class="nav-icon">🖼️</span> Thumbnail Gen</a>
+      <a class="nav-link active" href="trending.html"><span class="nav-icon">🔥</span> Trending Ideas</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">Account</span>
+      <a class="nav-link" href="profile.html"><span class="nav-icon">👤</span> Profile</a>
+      <a class="nav-link" href="settings.html"><span class="nav-icon">⚙️</span> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="quota-widget"><div class="quota-label">Daily AI Quota</div><div class="quota-bar"><div class="quota-fill" style="width:36%"></div></div><div class="quota-text">18 / 50 requests</div></div>
+      <a class="upgrade-btn" href="#">⚡ Upgrade to Enterprise</a>
+      <a class="nav-link" href="../auth.html" onclick="Auth.logout();return false;"><span class="nav-icon">🚪</span> Sign Out</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <div class="page-content">
+    <header class="topbar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      <h1 class="topbar-title">🔥 Trending Ideas</h1>
+      <div class="topbar-right"><a href="profile.html" class="avatar-btn user-avatar">A</a></div>
+    </header>
+
+    <main class="content-area">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Trending Ideas</h2>
+          <p class="page-subtitle">Discover viral topics in your niche — updated daily with AI.</p>
+        </div>
+        <div class="page-header-right">
+          <span style="font-size:.875rem;color:var(--text-muted);" id="topicsCount">Loading…</span>
+        </div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="card" style="padding:var(--sp-5);margin-bottom:var(--sp-6);">
+        <div style="display:flex;gap:var(--sp-4);flex-wrap:wrap;align-items:center;">
+          <!-- Search -->
+          <div style="flex:1;min-width:200px;" class="input-icon-wrap">
+            <span class="input-icon">🔍</span>
+            <input class="input" type="text" id="searchInput" placeholder="Search topics or keywords…"/>
+          </div>
+
+          <!-- Niche Filters -->
+          <div style="display:flex;gap:var(--sp-2);flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm niche-btn" data-niche="tech">💻 Tech</button>
+            <button class="btn btn-ghost btn-sm niche-btn" data-niche="gaming">🎮 Gaming</button>
+            <button class="btn btn-ghost btn-sm niche-btn" data-niche="finance">💰 Finance</button>
+            <button class="btn btn-ghost btn-sm niche-btn" data-niche="health">🏃 Health</button>
+            <button class="btn btn-ghost btn-sm niche-btn" data-niche="education">📚 Education</button>
+            <button class="btn btn-ghost btn-sm niche-btn" data-niche="vlog">🎥 Vlog</button>
+          </div>
+
+          <!-- Sort -->
+          <div style="display:flex;gap:var(--sp-2);">
+            <button class="btn btn-ghost btn-sm sort-btn active" data-sort="viral_score">🔥 Viral</button>
+            <button class="btn btn-ghost btn-sm sort-btn" data-sort="search_volume">📊 Volume</button>
+            <button class="btn btn-ghost btn-sm sort-btn" data-sort="competition">⚔️ Low Comp.</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic Cards Grid -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-5);" id="topicsGrid">
+        <!-- Populated by trending.js -->
+      </div>
+    </main>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="../js/config.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/mockData.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/trending.js?v=2"></script>
+<script>
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('active'); }
+  function closeSidebar()  { document.getElementById('sidebar').classList.remove('open');  document.getElementById('sidebarOverlay').classList.remove('active'); }
+
+  // Style niche buttons on click
+  document.querySelectorAll('.niche-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.niche-btn').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-ghost'); });
+      btn.classList.remove('btn-ghost'); btn.classList.add('btn-primary');
+    });
+  });
+  document.querySelectorAll('.sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sort-btn').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-ghost'); });
+      btn.classList.remove('btn-ghost'); btn.classList.add('btn-primary');
+    });
+  });
+</script>
+</body>
+</html>

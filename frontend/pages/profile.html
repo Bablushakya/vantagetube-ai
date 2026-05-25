@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile — VantageTube AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><div class="sidebar-logo-icon">🎬</div><span class="sidebar-name">VantageTube AI</span></div>
+      <div class="sidebar-plan" id="sidebarPlan">Pro Plan</div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a class="nav-link" href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <a class="nav-link" href="channel.html"><span class="nav-icon">📺</span> Channel Overview</a>
+      <a class="nav-link" href="analyzer.html"><span class="nav-icon">🔍</span> Video Analyzer</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">AI Tools</span>
+      <a class="nav-link" href="generator.html"><span class="nav-icon">✨</span> AI Generator<span class="nav-badge">AI</span></a>
+      <a class="nav-link" href="thumbnail.html"><span class="nav-icon">🖼️</span> Thumbnail Gen</a>
+      <a class="nav-link" href="trending.html"><span class="nav-icon">🔥</span> Trending Ideas</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">Account</span>
+      <a class="nav-link active" href="profile.html"><span class="nav-icon">👤</span> Profile</a>
+      <a class="nav-link" href="settings.html"><span class="nav-icon">⚙️</span> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="quota-widget"><div class="quota-label">Daily AI Quota</div><div class="quota-bar"><div class="quota-fill" style="width:36%"></div></div><div class="quota-text">18 / 50 requests</div></div>
+      <a class="upgrade-btn" href="#">⚡ Upgrade to Enterprise</a>
+      <a class="nav-link" href="../auth.html" onclick="Auth.logout();return false;"><span class="nav-icon">🚪</span> Sign Out</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <div class="page-content">
+    <header class="topbar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      <h1 class="topbar-title">👤 Profile</h1>
+      <div class="topbar-right">
+        <a href="settings.html" class="btn btn-ghost btn-sm">⚙️ Settings</a>
+        <a href="profile.html" class="avatar-btn user-avatar">A</a>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="page-header">
+        <div><h2 class="page-title">My Profile</h2><p class="page-subtitle">Manage your account, connected channel, and view usage stats.</p></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-6);">
+        <!-- Left column -->
+        <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+          <!-- Profile Card -->
+          <div class="card" style="padding:var(--sp-6);text-align:center;">
+            <div id="profileAvatar" style="width:80px;height:80px;border-radius:50%;background:var(--grad-primary);display:flex;align-items:center;justify-content:center;margin:0 auto var(--sp-4);border:3px solid rgba(202,190,255,.3);overflow:hidden;">
+              <span style="font-size:2rem;font-weight:700;color:#1a0d6e;">A</span>
+            </div>
+            <div style="font-size:1.25rem;font-weight:700;margin-bottom:4px;" id="profileName">—</div>
+            <div style="font-size:.875rem;color:var(--text-muted);margin-bottom:var(--sp-3);" id="profileEmail">—</div>
+            <div style="display:flex;justify-content:center;gap:var(--sp-2);">
+              <span class="badge badge-primary" id="profilePlan">Free</span>
+            </div>
+            <div style="font-size:.75rem;color:var(--text-faint);margin-top:var(--sp-3);" id="profileJoined">—</div>
+          </div>
+
+          <!-- Edit Profile -->
+          <div class="card" style="padding:var(--sp-6);">
+            <h3 class="section-title" style="margin-bottom:var(--sp-4);">✏️ Edit Profile</h3>
+            <div style="display:flex;flex-direction:column;gap:var(--sp-4);">
+              <div class="input-group">
+                <label class="input-label" for="editName">Full Name</label>
+                <input class="input" type="text" id="editName" value=""/>
+              </div>
+              <div class="input-group">
+                <label class="input-label" for="editEmail">Email</label>
+                <input class="input" type="email" id="editEmail" value="" disabled style="opacity:.6;cursor:not-allowed;"/>
+              </div>
+              <button class="btn btn-primary btn-full" id="updateProfileBtn">
+                <span class="btn-text">💾 Save Changes</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Upgrade Card -->
+          <div style="padding:var(--sp-6);background:linear-gradient(135deg,rgba(148,125,255,.15),rgba(77,220,198,.08));border:1px solid rgba(202,190,255,.2);border-radius:var(--r-lg);">
+            <div style="font-size:1.5rem;margin-bottom:var(--sp-2);">⚡</div>
+            <div style="font-weight:700;margin-bottom:var(--sp-2);">Upgrade to Pro</div>
+            <div style="font-size:.875rem;color:var(--text-muted);margin-bottom:var(--sp-4);">Unlock unlimited AI generations, advanced analytics, and priority support.</div>
+            <button class="btn btn-primary btn-full">Upgrade Now</button>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+          <!-- Connected Channel -->
+          <div class="card" style="padding:var(--sp-6);">
+            <h3 class="section-title" style="margin-bottom:var(--sp-5);">📺 Connected YouTube Channel</h3>
+            <div id="channelInfo"><div class="spinner" style="margin:auto;"></div></div>
+          </div>
+
+          <!-- Usage Stats -->
+          <div class="card" style="padding:var(--sp-6);">
+            <h3 class="section-title" style="margin-bottom:var(--sp-5);">📊 Usage This Month</h3>
+            <div id="usageStats"><div class="spinner" style="margin:auto;"></div></div>
+          </div>
+
+          <!-- Generation History -->
+          <div class="card" style="padding:var(--sp-6);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-5);">
+              <h3 class="section-title">🕐 Generation History</h3>
+              <a href="generator.html" style="font-size:0.875rem;color:var(--primary);text-decoration:none;">View All →</a>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Type</th><th>Content</th><th>When</th><th>Tokens</th><th>Actions</th></tr></thead>
+                <tbody id="genHistoryTbody"><tr><td colspan="5" style="text-align:center;padding:var(--sp-4);"><div class="spinner spinner-sm" style="margin:auto;"></div></td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="../js/config.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/mockData.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/profile.js"></script>
+<script>
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('active'); }
+  function closeSidebar()  { document.getElementById('sidebar').classList.remove('open');  document.getElementById('sidebarOverlay').classList.remove('active'); }
+</script>
+</body>
+</html>

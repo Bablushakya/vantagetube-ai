@@ -1,0 +1,147 @@
+/* ============================================================
+   base.css — Design Tokens, Reset, Typography
+   VantageTube AI
+   ============================================================ */
+
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap');
+
+/* ── Design Tokens ────────────────────────────────────────── */
+:root {
+  /* Colors */
+  --bg:              #0f0d17;
+  --bg-alt:          #14121b;
+  --surface:         #1c1a26;
+  --surface-high:    #252333;
+  --surface-highest: #2f2c40;
+  --border:          #3a3650;
+  --border-light:    #4a4660;
+
+  --primary:         #cabeff;
+  --primary-dim:     #947dff;
+  --primary-deep:    #5b3fd6;
+  --primary-glow:    rgba(202, 190, 255, 0.25);
+
+  --accent:          #4ddcc6;
+  --accent-dim:      #00b4a0;
+  --accent-glow:     rgba(77, 220, 198, 0.2);
+
+  --orange:          #ffb780;
+  --orange-dim:      #e07b30;
+
+  --text:            #e8e2f5;
+  --text-muted:      #a097c0;
+  --text-faint:      #6b6385;
+
+  --success:         #4ade80;
+  --warning:         #fbbf24;
+  --error:           #f87171;
+  --info:            #60a5fa;
+
+  /* Gradients */
+  --grad-primary:    linear-gradient(135deg, #947dff 0%, #cabeff 100%);
+  --grad-surface:    linear-gradient(180deg, #1c1a26 0%, #14121b 100%);
+  --grad-hero:       radial-gradient(ellipse at 60% 0%, rgba(148,125,255,0.15) 0%, transparent 60%),
+                     radial-gradient(ellipse at 0% 80%, rgba(77,220,198,0.08) 0%, transparent 50%),
+                     #0f0d17;
+
+  /* Spacing */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-8:  32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* Border Radius */
+  --r-sm:  6px;
+  --r-md:  10px;
+  --r-lg:  16px;
+  --r-xl:  24px;
+  --r-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm:   0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md:   0 4px 16px rgba(0,0,0,0.5);
+  --shadow-lg:   0 8px 32px rgba(0,0,0,0.6);
+  --shadow-glow: 0 0 24px var(--primary-glow);
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04);
+
+  /* Typography */
+  --font-display: 'Poppins', sans-serif;
+  --font-body:    'Inter', sans-serif;
+
+  /* Transitions */
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Sidebar */
+  --sidebar-w: 256px;
+  --topbar-h:  64px;
+}
+
+/* ── Reset ────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; border: none; outline: none; background: none; }
+input, textarea, select { font-family: inherit; font-size: inherit; }
+ul, ol { list-style: none; }
+
+/* ── Typography Scale ─────────────────────────────────────── */
+.text-hero    { font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900; line-height: 1.1; letter-spacing: -0.03em; }
+.text-h1      { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem);     font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.text-h2      { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; }
+.text-h3      { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.text-lg      { font-size: 1.125rem; line-height: 1.65; }
+.text-base    { font-size: 1rem;     line-height: 1.6; }
+.text-sm      { font-size: 0.875rem; line-height: 1.55; }
+.text-xs      { font-size: 0.75rem;  line-height: 1.5; }
+.text-label   { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Color utilities */
+.text-primary  { color: var(--primary); }
+.text-accent   { color: var(--accent); }
+.text-muted    { color: var(--text-muted); }
+.text-faint    { color: var(--text-faint); }
+.text-success  { color: var(--success); }
+.text-warning  { color: var(--warning); }
+.text-error    { color: var(--error); }
+.text-orange   { color: var(--orange); }
+
+/* Gradient text */
+.text-gradient {
+  background: var(--grad-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--r-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+/* ── Selection ────────────────────────────────────────────── */
+::selection { background: var(--primary-deep); color: #fff; }
+
+/* ── Focus ring ──────────────────────────────────────────── */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--r-sm); }

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+  <meta http-equiv="Pragma" content="no-cache"/>
+  <title>Video Analyzer — VantageTube AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">🎬</div>
+        <span class="sidebar-name">VantageTube AI</span>
+      </div>
+      <div class="sidebar-plan" id="sidebarPlan">Pro Plan</div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a class="nav-link" href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <a class="nav-link" href="channel.html"><span class="nav-icon">📺</span> Channel Overview</a>
+      <a class="nav-link active" href="analyzer.html"><span class="nav-icon">🔍</span> Video Analyzer</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">AI Tools</span>
+      <a class="nav-link" href="generator.html"><span class="nav-icon">✨</span> AI Generator<span class="nav-badge">AI</span></a>
+      <a class="nav-link" href="thumbnail.html"><span class="nav-icon">🖼️</span> Thumbnail Gen</a>
+      <a class="nav-link" href="trending.html"><span class="nav-icon">🔥</span> Trending Ideas</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">Account</span>
+      <a class="nav-link" href="profile.html"><span class="nav-icon">👤</span> Profile</a>
+      <a class="nav-link" href="settings.html"><span class="nav-icon">⚙️</span> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="quota-widget">
+        <div class="quota-label">Daily AI Quota</div>
+        <div class="quota-bar"><div class="quota-fill" id="quotaFill" style="width:36%"></div></div>
+        <div class="quota-text" id="quotaText">18 / 50 requests</div>
+      </div>
+      <a class="upgrade-btn" href="#">⚡ Upgrade to Enterprise</a>
+      <a class="nav-link" href="../auth.html" onclick="Auth.logout();return false;">
+        <span class="nav-icon">🚪</span> Sign Out
+      </a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ── Main ── -->
+  <div class="page-content">
+    <header class="topbar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      <h1 class="topbar-title">🔍 Video Analyzer</h1>
+      <div class="topbar-right">
+        <a href="generator.html" class="btn btn-primary btn-sm">✨ Generate Content</a>
+        <a href="profile.html" class="avatar-btn user-avatar" id="topAvatar">A</a>
+      </div>
+    </header>
+
+    <main class="content-area">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Video Analytics</h2>
+          <p class="page-subtitle">Deep-dive analytics for any video — YouTube Studio-style.</p>
+        </div>
+      </div>
+
+      <!-- ── Video Selector ── -->
+      <div class="card" style="padding:var(--sp-5);margin-bottom:var(--sp-6);">
+        <div style="display:flex;gap:var(--sp-4);align-items:flex-end;flex-wrap:wrap;">
+          <div style="flex:1;min-width:280px;position:relative;" class="input-group">
+            <label class="input-label">Select Video to Analyse</label>
+            <div class="custom-select" id="customVideoSelect" tabindex="0">
+              <div class="custom-select-trigger" id="customSelectTrigger">
+                <span id="customSelectLabel">Loading videos...</span>
+                <span style="font-size:.8rem;opacity:.5;">▼</span>
+              </div>
+              <div class="custom-select-options" id="customSelectOptions" style="display:none;">
+                <!-- Options appended here via JS -->
+              </div>
+            </div>
+            <!-- Hidden input to store the value -->
+            <input type="hidden" id="videoSelect" value="">
+          </div>
+          <button
+            class="btn btn-primary"
+            onclick="if(document.getElementById('videoSelect').value) Analyzer.loadAnalytics(document.getElementById('videoSelect').value)">
+            🔍 Analyse
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Empty state ── -->
+      <div id="emptyState" class="empty-state" style="padding:var(--sp-16);">
+        <div class="empty-icon">🎬</div>
+        <div class="empty-title">Select a Video</div>
+        <p class="empty-msg">Choose a video from the dropdown above to see full analytics.</p>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════
+           Analytics Panel — hidden until a video is selected
+           ══════════════════════════════════════════════════ -->
+      <div id="analyticsPanel" style="display:none;">
+
+        <!-- ── Video Header Card ── -->
+        <div class="card" style="padding:var(--sp-6);margin-bottom:var(--sp-6);display:flex;gap:var(--sp-5);align-items:flex-start;flex-wrap:wrap;">
+          <img id="videoThumb" src="" alt="thumbnail"
+               style="width:160px;height:90px;object-fit:cover;border-radius:var(--r-md);background:var(--surface-highest);flex-shrink:0;"/>
+          <div style="flex:1;min-width:200px;">
+            <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:var(--sp-2);" id="videoTitle">—</h3>
+            <div style="display:flex;gap:var(--sp-5);flex-wrap:wrap;">
+              <span style="font-size:.875rem;color:var(--text-muted);">📅 <span id="videoPublished">—</span></span>
+              <span style="font-size:.875rem;color:var(--text-muted);">⏱️ <span id="videoDuration">—</span></span>
+              <span style="font-size:.875rem;color:var(--text-muted);">👁️ <span id="videoViews">—</span></span>
+            </div>
+          </div>
+          <!-- Performance Score -->
+          <div style="text-align:center;padding:var(--sp-5);background:var(--surface-high);border-radius:var(--r-lg);min-width:140px;flex-shrink:0;">
+            <div style="font-size:.65rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint);margin-bottom:var(--sp-2);">Performance Score</div>
+            <div style="font-size:3rem;font-weight:900;line-height:1;" id="perfScore">—</div>
+            <div class="progress" style="height:6px;margin:var(--sp-2) 0;">
+              <div class="progress-bar" id="scoreBar" style="width:0%;"></div>
+            </div>
+            <div style="font-size:.75rem;" id="scoreLabel">—</div>
+          </div>
+        </div>
+
+        <!-- ── KPI Row 1: Core metrics ── -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-4);margin-bottom:var(--sp-4);">
+          <div class="kpi-card">
+            <div class="kpi-label">Views</div>
+            <div class="kpi-value" style="color:var(--primary);" id="statViews">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Watch Time</div>
+            <div class="kpi-value" style="color:var(--accent);" id="statWatchTime">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Click-Through Rate</div>
+            <div class="kpi-value" style="color:var(--orange);" id="statCTR">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Avg Retention</div>
+            <div class="kpi-value" style="color:var(--primary-dim);" id="statRetention">—</div>
+          </div>
+        </div>
+
+        <!-- ── KPI Row 2: Engagement ── -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-4);margin-bottom:var(--sp-6);">
+          <div class="card" style="padding:var(--sp-4);text-align:center;">
+            <div style="font-size:1.5rem;font-weight:700;color:var(--primary);" id="statLikes">—</div>
+            <div style="font-size:.7rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;margin-top:4px;">Likes</div>
+          </div>
+          <div class="card" style="padding:var(--sp-4);text-align:center;">
+            <div style="font-size:1.5rem;font-weight:700;color:var(--accent);" id="statComments">—</div>
+            <div style="font-size:.7rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;margin-top:4px;">Comments</div>
+          </div>
+          <div class="card" style="padding:var(--sp-4);text-align:center;">
+            <div style="font-size:1.5rem;font-weight:700;color:var(--orange);" id="statShares">—</div>
+            <div style="font-size:.7rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;margin-top:4px;">Shares</div>
+          </div>
+          <div class="card" style="padding:var(--sp-4);text-align:center;">
+            <div style="font-size:1.5rem;font-weight:700;" id="statImpressions">—</div>
+            <div style="font-size:.7rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;margin-top:4px;">Impressions</div>
+          </div>
+        </div>
+
+        <!-- ── Tabs ── -->
+        <div class="tabs" style="margin-bottom:var(--sp-6);">
+          <div class="tab analyzer-tab active" data-tab="overview">📈 Views &amp; Trends</div>
+          <div class="tab analyzer-tab" data-tab="traffic">🚦 Traffic Sources</div>
+          <div class="tab analyzer-tab" data-tab="audience">👥 Audience</div>
+          <div class="tab analyzer-tab" data-tab="insights">💡 AI Insights</div>
+          <div class="tab analyzer-tab" data-tab="seo">🎯 SEO Score</div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════
+             TAB: Overview — Views & Trends
+             ══════════════════════════════════════════════ -->
+        <div id="panel_overview">
+          <!-- Daily Views -->
+          <div class="card" style="padding:var(--sp-6);margin-bottom:var(--sp-5);">
+            <h3 class="section-title" style="margin-bottom:var(--sp-5);">📊 Daily Views — Last 28 Days</h3>
+            <div style="height:260px;position:relative;">
+              <canvas id="viewsLineCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Watch Time + Retention side by side -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5);margin-bottom:var(--sp-5);">
+            <div class="card" style="padding:var(--sp-6);">
+              <h3 class="section-title" style="margin-bottom:var(--sp-5);">⏱️ Watch Time Trend</h3>
+              <div style="height:200px;position:relative;">
+                <canvas id="watchTimeCanvas"></canvas>
+              </div>
+            </div>
+            <div class="card" style="padding:var(--sp-6);">
+              <h3 class="section-title" style="margin-bottom:var(--sp-5);">🔄 Audience Retention</h3>
+              <div style="height:200px;position:relative;">
+                <canvas id="retentionCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engagement multi-line -->
+          <div class="card" style="padding:var(--sp-6);margin-bottom:var(--sp-5);">
+            <h3 class="section-title" style="margin-bottom:var(--sp-5);">❤️ Engagement Over Time</h3>
+            <div style="height:220px;position:relative;">
+              <canvas id="engagementCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Subscribers gained/lost -->
+          <div class="card" style="padding:var(--sp-6);">
+            <h3 class="section-title" style="margin-bottom:var(--sp-5);">📈 Subscribers Gained / Lost</h3>
+            <div style="height:200px;position:relative;">
+              <canvas id="subsCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════
+             TAB: Traffic Sources
+             ══════════════════════════════════════════════ -->
+        <div id="panel_traffic" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-6);">
+            <div class="card" style="padding:var(--sp-6);">
+              <h3 class="section-title" style="margin-bottom:var(--sp-5);">🚦 Traffic Sources</h3>
+              <div style="height:260px;position:relative;">
+                <canvas id="trafficCanvas"></canvas>
+              </div>
+            </div>
+            <div class="card" style="padding:var(--sp-6);">
+              <h3 class="section-title" style="margin-bottom:var(--sp-5);">Breakdown</h3>
+              <div id="trafficList">
+                <div class="skeleton skeleton-box" style="height:200px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════
+             TAB: Audience
+             ══════════════════════════════════════════════ -->
+        <div id="panel_audience" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-6);">
+            <div class="card" style="padding:var(--sp-6);">
+              <h3 class="section-title" style="margin-bottom:var(--sp-5);">📱 Device Types</h3>
+              <div style="height:260px;position:relative;">
+                <canvas id="deviceCanvas"></canvas>
+              </div>
+            </div>
+            <div class="card" style="padding:var(--sp-6);">
+              <h3 class="section-title" style="margin-bottom:var(--sp-5);">🌍 Top Countries</h3>
+              <div id="countryList">
+                <div class="skeleton skeleton-box" style="height:200px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════
+             TAB: AI Insights
+             ══════════════════════════════════════════════ -->
+        <div id="panel_insights" style="display:none;">
+          <div class="card" style="padding:var(--sp-6);">
+            <h3 class="section-title" style="margin-bottom:var(--sp-5);">💡 AI-Powered Insights</h3>
+            <div style="display:flex;flex-direction:column;gap:var(--sp-3);" id="insightsList">
+              <div class="skeleton skeleton-box" style="height:70px;"></div>
+              <div class="skeleton skeleton-box" style="height:70px;"></div>
+            </div>
+            <div style="margin-top:var(--sp-6);padding-top:var(--sp-5);border-top:1px solid var(--border);display:flex;gap:var(--sp-3);">
+              <a href="generator.html" class="btn btn-primary">✨ Generate Optimised Content</a>
+              <a href="thumbnail.html" class="btn btn-secondary">🖼️ New Thumbnail</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════
+             TAB: SEO Score
+             ══════════════════════════════════════════════ -->
+        <div id="panel_seo" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-6);">
+            <!-- Score ring -->
+            <div class="card" style="padding:var(--sp-8);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);">
+              <div style="font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint);">SEO Score</div>
+              <div style="
+                width:120px;height:120px;border-radius:50%;
+                border:6px solid var(--border);
+                display:flex;align-items:center;justify-content:center;
+                position:relative;
+              ">
+                <div style="font-family:var(--font-display);font-size:2.5rem;font-weight:900;" id="seoScoreValue">—</div>
+              </div>
+              <p style="font-size:.8rem;color:var(--text-muted);max-width:180px;line-height:1.6;">
+                Based on title keywords, description length, tags, and thumbnail CTR.
+              </p>
+              <a href="generator.html" class="btn btn-primary btn-sm">✨ Improve with AI</a>
+            </div>
+
+            <!-- Breakdown bars -->
+            <div class="card" style="padding:var(--sp-6);">
+              <h3 class="section-title" style="margin-bottom:var(--sp-5);">🎯 SEO Breakdown</h3>
+              <div id="seoBreakdown">
+                <div class="skeleton skeleton-box" style="height:140px;"></div>
+              </div>
+
+              <!-- Improvement tips -->
+              <div style="margin-top:var(--sp-6);padding-top:var(--sp-5);border-top:1px solid var(--border);">
+                <h4 style="font-size:.875rem;font-weight:600;margin-bottom:var(--sp-4);color:var(--text-muted);">💡 Improvement Opportunities</h4>
+                <div style="display:flex;flex-direction:column;gap:var(--sp-3);">
+                  <div style="display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-3);background:rgba(255,183,128,.06);border:1px solid rgba(255,183,128,.2);border-radius:var(--r-md);">
+                    <span>🔑</span>
+                    <span style="font-size:.8rem;color:var(--text-muted);">Add primary keyword in the first 3 words of your title for better search ranking.</span>
+                  </div>
+                  <div style="display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-3);background:rgba(77,220,198,.06);border:1px solid rgba(77,220,198,.2);border-radius:var(--r-md);">
+                    <span>📝</span>
+                    <span style="font-size:.8rem;color:var(--text-muted);">Aim for 200+ word descriptions with timestamps to improve watch time signals.</span>
+                  </div>
+                  <div style="display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-3);background:rgba(148,125,255,.06);border:1px solid rgba(148,125,255,.2);border-radius:var(--r-md);">
+                    <span>🏷️</span>
+                    <span style="font-size:.8rem;color:var(--text-muted);">Use 10–15 tags mixing broad and specific terms. Include your channel name as a tag.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end #analyticsPanel -->
+    </main>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="../js/config.js?v=2"></script>
+<script src="../js/utils.js?v=2"></script>
+<script src="../js/mockData.js?v=2"></script>
+<script src="../js/api.js?v=2"></script>
+<script src="../js/auth.js?v=2"></script>
+<script src="../js/charts.js?v=2"></script>
+<script src="../js/analyzer.js?v=2"></script>
+<script>
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('active');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('active');
+  }
+</script>
+</body>
+</html>

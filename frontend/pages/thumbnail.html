@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Thumbnail Generator — VantageTube AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>"/>
+  <link rel="stylesheet" href="../css/base.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <link rel="stylesheet" href="../css/layout.css"/>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><div class="sidebar-logo-icon">🎬</div><span class="sidebar-name">VantageTube AI</span></div>
+      <div class="sidebar-plan" id="sidebarPlan">Pro Plan</div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a class="nav-link" href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <a class="nav-link" href="channel.html"><span class="nav-icon">📺</span> Channel Overview</a>
+      <a class="nav-link" href="analyzer.html"><span class="nav-icon">🔍</span> Video Analyzer</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">AI Tools</span>
+      <a class="nav-link" href="generator.html"><span class="nav-icon">✨</span> AI Generator<span class="nav-badge">AI</span></a>
+      <a class="nav-link active" href="thumbnail.html"><span class="nav-icon">🖼️</span> Thumbnail Gen</a>
+      <a class="nav-link" href="trending.html"><span class="nav-icon">🔥</span> Trending Ideas</a>
+      <span class="nav-section-label" style="margin-top:var(--sp-2)">Account</span>
+      <a class="nav-link" href="profile.html"><span class="nav-icon">👤</span> Profile</a>
+      <a class="nav-link" href="settings.html"><span class="nav-icon">⚙️</span> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="quota-widget"><div class="quota-label">Daily AI Quota</div><div class="quota-bar"><div class="quota-fill" style="width:36%"></div></div><div class="quota-text">18 / 50 requests</div></div>
+      <a class="upgrade-btn" href="#">⚡ Upgrade to Enterprise</a>
+      <a class="nav-link" href="../auth.html" onclick="Auth.logout();return false;"><span class="nav-icon">🚪</span> Sign Out</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <div class="page-content">
+    <header class="topbar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      <h1 class="topbar-title">🖼️ Thumbnail Generator</h1>
+      <div class="topbar-right"><a href="profile.html" class="avatar-btn user-avatar">A</a></div>
+    </header>
+
+    <main class="content-area">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">AI Thumbnail Generator</h2>
+          <p class="page-subtitle">Generate a compelling prompt then create the image with Nano Banana AI.</p>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:5fr 7fr;gap:var(--sp-6);margin-bottom:var(--sp-8);">
+
+        <!-- Input Panel -->
+        <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+          <div class="card" style="padding:var(--sp-6);">
+            <h3 class="section-title" style="margin-bottom:var(--sp-5);">📝 Video Details</h3>
+            <div style="display:flex;flex-direction:column;gap:var(--sp-4);">
+              <div class="input-group">
+                <label class="input-label" for="thumbTitle">Video Title *</label>
+                <input class="input" type="text" id="thumbTitle" placeholder="e.g. I Tested 10 AI Tools For 30 Days"/>
+              </div>
+              <div class="input-group">
+                <label class="input-label" for="thumbDesc">Short Description (optional)</label>
+                <textarea class="input" id="thumbDesc" rows="3" placeholder="Briefly describe the video content…"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Style Presets -->
+          <div class="card" style="padding:var(--sp-6);">
+            <h3 class="section-title" style="margin-bottom:var(--sp-4);">🎨 Style Preset</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);">
+              <div class="style-card card card-hover" data-style="tech" style="padding:var(--sp-4);cursor:pointer;border:2px solid transparent;text-align:center;">
+                <div style="font-size:1.75rem;margin-bottom:6px;">💻</div>
+                <div style="font-weight:600;font-size:.875rem;">Tech/AI</div>
+              </div>
+              <div class="style-card card card-hover" data-style="gaming" style="padding:var(--sp-4);cursor:pointer;border:2px solid transparent;text-align:center;">
+                <div style="font-size:1.75rem;margin-bottom:6px;">🎮</div>
+                <div style="font-weight:600;font-size:.875rem;">Gaming</div>
+              </div>
+              <div class="style-card card card-hover" data-style="vlog" style="padding:var(--sp-4);cursor:pointer;border:2px solid transparent;text-align:center;">
+                <div style="font-size:1.75rem;margin-bottom:6px;">🎥</div>
+                <div style="font-weight:600;font-size:.875rem;">Vlog</div>
+              </div>
+              <div class="style-card card card-hover" data-style="tutorial" style="padding:var(--sp-4);cursor:pointer;border:2px solid transparent;text-align:center;">
+                <div style="font-size:1.75rem;margin-bottom:6px;">📚</div>
+                <div style="font-weight:600;font-size:.875rem;">Tutorial</div>
+              </div>
+              <div class="style-card card card-hover" data-style="finance" style="padding:var(--sp-4);cursor:pointer;border:2px solid transparent;text-align:center;">
+                <div style="font-size:1.75rem;margin-bottom:6px;">💰</div>
+                <div style="font-weight:600;font-size:.875rem;">Finance</div>
+              </div>
+              <div class="style-card card card-hover" data-style="fitness" style="padding:var(--sp-4);cursor:pointer;border:2px solid transparent;text-align:center;">
+                <div style="font-size:1.75rem;margin-bottom:6px;">💪</div>
+                <div style="font-weight:600;font-size:.875rem;">Fitness</div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full" id="generatePromptBtn">
+            <span class="btn-text">⚡ Generate AI Prompt</span>
+          </button>
+        </div>
+
+        <!-- Output Panel -->
+        <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+          <!-- Prompt Output -->
+          <div class="card" style="padding:var(--sp-6);" id="promptSection" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-4);">
+              <h3 class="section-title">🎯 Generated Prompt</h3>
+              <div style="display:flex;gap:var(--sp-2);">
+                <button class="btn btn-ghost btn-sm" id="copyPromptBtn" style="display:none;">📋 Copy</button>
+              </div>
+            </div>
+            <textarea class="input" id="promptOutput" rows="5" placeholder="Your AI prompt will appear here…" style="font-size:.875rem;line-height:1.6;"></textarea>
+            <button class="btn btn-accent btn-full" id="generateImageBtn" style="display:none;margin-top:var(--sp-4);">
+              <span class="btn-text">🖼️ Generate Image with Nano Banana</span>
+            </button>
+          </div>
+
+          <!-- Image Preview -->
+          <div class="card" style="padding:var(--sp-6);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-4);">
+              <h3 class="section-title">🖼️ Preview</h3>
+              <button class="btn btn-ghost btn-sm" id="downloadBtn" style="display:none;">⬇️ Download</button>
+            </div>
+            <div id="imagePreview" style="min-height:200px;background:var(--surface-high);border:2px dashed var(--border);border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;">
+              <div class="empty-state" style="padding:var(--sp-8);">
+                <div class="empty-icon">🎨</div>
+                <p class="empty-msg">Your generated thumbnail will appear here.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tip -->
+          <div style="padding:var(--sp-4);background:rgba(255,183,128,0.08);border:1px solid rgba(255,183,128,0.2);border-radius:var(--r-md);">
+            <div style="font-size:.8rem;font-weight:600;color:var(--orange);margin-bottom:4px;">💡 Nano Banana Tip</div>
+            <div style="font-size:.8rem;color:var(--text-muted);">The AI generates a 1280×720 image optimized for YouTube. You can edit the prompt before generating for better results.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History Grid -->
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">🕐 Recent Thumbnails</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:var(--sp-4);" id="thumbHistory"></div>
+      </div>
+    </main>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="../js/config.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/mockData.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/thumbnail.js?v=2"></script>
+<script>
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('active'); }
+  function closeSidebar()  { document.getElementById('sidebar').classList.remove('open');  document.getElementById('sidebarOverlay').classList.remove('active'); }
+  // Show prompt section on page load
+  document.getElementById('promptSection').style.display = '';
+</script>
+</body>
+</html>
