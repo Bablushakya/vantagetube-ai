@@ -56,7 +56,7 @@ const API = {
     } catch (err) {
       if (err.status) throw err;
       console.error(`[API] Network error on ${method} ${endpoint}:`, err);
-      const msg = 'Network error — is the server running? Check http://localhost:8000';
+      const msg = 'Network error — could not reach the server. Please try again.';
       if (!opts.silent) Utils.toast(msg, 'error');
       throw { status: 0, message: msg, data: null };
     }

@@ -1,35 +1,25 @@
 /**
  * config.js — Central configuration for VantageTube AI Frontend
  *
- * ── Port Strategy ──────────────────────────────────────────
- * Everything runs on http://localhost:8000 (FastAPI serves frontend too):
- *   /           → Landing page (index.html)
- *   /auth.html  → Auth page
- *   /pages/*    → All inner pages
- *   /api/*      → REST API
- *   /api/docs   → Swagger UI
- *
- * For pure frontend dev (no backend):
- *   Run: python -m http.server 5050 (in /frontend folder)
- *   Set MOCK_MODE: true
- * ───────────────────────────────────────────────────────────
+ * Production: Frontend hosted on static host (Vercel/Netlify/GitHub Pages)
+ *             Backend running at https://vantagetube-ai-backend.vercel.app
  */
 
 const CONFIG = {
-  /* ── Mode: set false when backend is running ──────────── */
+  /* ── Mode ─────────────────────────────────────────────── */
   MOCK_MODE: false,
 
-  /* ── API base (same origin — no port conflict) ────────── */
-  API_BASE: '/api',
+  /* ── API base — Vercel backend ────────────────────────── */
+  API_BASE: 'https://vantagetube-ai-backend.vercel.app/api',
 
   /* ── Storage Keys ─────────────────────────────────────── */
   TOKEN_KEY:   'vt_access_token',
   REFRESH_KEY: 'vt_refresh_token',
   USER_KEY:    'vt_user',
 
-  /* ── Page Routes (absolute paths, served by FastAPI) ──── */
+  /* ── Page Routes ──────────────────────────────────────── */
   PATHS: {
-    landing:   '/',
+    landing:   '/index.html',
     auth:      '/auth.html',
     dashboard: '/pages/dashboard.html',
     channel:   '/pages/channel.html',
@@ -42,33 +32,20 @@ const CONFIG = {
   },
 
   /* ── Public pages (no auth required) ─────────────────── */
-  PUBLIC_PAGES: ['index.html', 'auth.html', 'oauth-callback.html', ''],
+  PUBLIC_PAGES: ['index.html', 'auth.html', 'oauth-callback.html', 'auth-callback.html', ''],
 
   /* ── App Info ─────────────────────────────────────────── */
   APP_NAME: 'VantageTube AI',
   VERSION:  '1.0.0',
 };
 
-/* ── Dev override: if running on 5050 (pure frontend dev) ── */
-if (window.location.port === '5050') {
-  CONFIG.MOCK_MODE = true;
-  CONFIG.API_BASE  = 'http://localhost:8000/api';
-  // Resolve relative paths for file:// or 5050 server
-  const root = (() => {
-    const p = window.location.pathname;
-    if (p.includes('/pages/')) return p.substring(0, p.lastIndexOf('/pages/') + 1);
-    return p.substring(0, p.lastIndexOf('/') + 1);
-  })();
-  CONFIG.PATHS = {
-    landing:   root + 'index.html',
-    auth:      root + 'auth.html',
-    dashboard: root + 'pages/dashboard.html',
-    channel:   root + 'pages/channel.html',
-    analyzer:  root + 'pages/analyzer.html',
-    generator: root + 'pages/generator.html',
-    thumbnail: root + 'pages/thumbnail.html',
-    trending:  root + 'pages/trending.html',
-    profile:   root + 'pages/profile.html',
-    settings:  root + 'pages/settings.html',
-  };
+/* ── Dev override: localhost pe kaam karne ke liye ────────── */
+if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+  // Local dev me bhi same Vercel backend use karo (ya change karo local ke liye)
+  CONFIG.API_BASE = 'https://vantagetube-ai-backend.vercel.app/api';
+
+  // Agar pure frontend dev (port 5050) — mock mode on
+  if (window.location.port === '5050') {
+    CONFIG.MOCK_MODE = true;
+  }
 }

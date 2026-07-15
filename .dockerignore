@@ -1,0 +1,35 @@
+# Python temporary and virtualenv files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.venv/
+**/venv/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ipynb_checkpoints/
+
+# Database files & migrations local caches
+database/.DS_Store
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker configurations (not needed inside image)
+docker-compose.yml
+.dockerignore
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Git files
+.git/
+.gitignore
+
+# Local environment configuration (passed via Compose instead)
+backend/.env
+backend/.env.example

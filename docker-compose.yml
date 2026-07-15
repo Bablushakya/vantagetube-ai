@@ -1,0 +1,39 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vantagetube-ai:latest
+    container_name: vantagetube-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - APP_ENV=production
+      # Bind address inside the container must be 0.0.0.0 for port forwarding to work.
+      # FastAPI / Uvicorn picks up port from CMD, but we ensure correct backend URL is configured.
+      - BACKEND_URL=http://localhost:8000
+      - FRONTEND_URL=http://localhost:8000
+    volumes:
+      # Mount the .env file read-only to allow on-the-fly configuration updates (requires container restart)
+      - ./backend/.env:/app/backend/.env:ro
+      # Optional: Persistent volume mount for logs or application data if needed in the future
+      - vantagetube-logs:/app/backend/logs
+    networks:
+      - vantagetube-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  vantagetube-logs:
+    driver: local
+
+networks:
+  vantagetube-network:
+    driver: bridge
